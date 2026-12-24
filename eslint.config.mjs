@@ -1,15 +1,15 @@
+import { defineConfig } from "eslint/config";
 import eslint from "@eslint/js";
 import tseslint from "typescript-eslint";
 import tsParser from "@typescript-eslint/parser";
 
-export default tseslint.config(
+export default defineConfig(
     {
         ignores: [
-            "**/dist/*",
-            "**coverage/*",
-            "**.github/*",
+            "**/dist/**",
+            "**/coverage/**",
             "eslint.config.mjs",
-            "jest.config.ts",
+            "jest.config.*",
         ],
     },
     eslint.configs.recommended,
@@ -30,10 +30,10 @@ export default tseslint.config(
         rules: {
             // Core focus: enforce types on variables, function return types, and parameters
             "@typescript-eslint/explicit-function-return-type": "error", // Require return types on functions
-            "@typescript-eslint/no-unused-vars": "error", // Disallow unused variables
+            // Disallow unused variables, but allow unused parameters that start with an underscore
             "@typescript-eslint/no-unused-vars": [
                 "error",
-                { argsIgnorePattern: "^_" }, // allow unused variables prefixed with underscore
+                { argsIgnorePattern: "^_" },
             ],
             "@typescript-eslint/typedef": [
                 "error",
@@ -47,7 +47,6 @@ export default tseslint.config(
             ],
             // Allow ES6 imports with CommonJS output
             "@typescript-eslint/no-require-imports": "off",
-            "@typescript-eslint/no-var-requires": "off",
         },
     }
 );
