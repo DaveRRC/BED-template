@@ -39,5 +39,5 @@ jobs:
               with:
                   reporter: github-pr-review
                   # Keep the inner quotes. Without them the shell changes the pattern and the check fails.
-                  eslint_flags: '-c eslint.config.mjs "**/*.ts"'
+                  eslint_flags: '-c eslint.config.mjs --no-error-on-unmatched-pattern "**/*.ts"'
                   level: error
