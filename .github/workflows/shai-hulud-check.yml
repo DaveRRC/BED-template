@@ -6,11 +6,31 @@ on:
   pull_request:
     branches: [main, master, development]
 
+# This job only needs to read the code.
+permissions:
+  contents: read
+
 jobs:
   security-check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: gensecaihq/Shai-Hulud-2.0-Detector@v2
+      # The long numbers are exact versions. A tag like v7 can be moved to new code. These cannot.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+
+      # npm keeps its list of bad packages up to date, so this catches new attacks too.
+      # If it fails, run "npm audit" to see why, then "npm audit fix".
+      - name: Check packages for known malware and critical holes
+        if: hashFiles('package-lock.json') != ''
+        run: npm audit --package-lock-only --audit-level=critical
+
+      # Looks for signs of the Shai-Hulud worm in the files as well as the packages.
+      - uses: gensecaihq/Shai-Hulud-2.0-Detector@2755f94762bf5012bc7be82c93e172eabbcd0802 # v2.2.0
         with:
           fail-on-critical: true

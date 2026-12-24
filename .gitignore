@@ -1,2 +1,13 @@
 node_modules/
 dist/
+coverage/
+logs/
+*.log
+
+# Secrets. These must never be pushed.
+.env
+.env.*
+!.env.example
+*service-account*.json
+*serviceAccount*.json
+*firebase-adminsdk*.json

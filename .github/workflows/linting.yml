@@ -1,32 +1,43 @@
 name: TypeScript Lint and Reviewdog
+
 on:
     pull_request:
         branches:
             - main
+
+# What this job may do: read the code, and comment on the pull request. Nothing else.
+permissions:
+    contents: read
+    pull-requests: write
+
 jobs:
     lint:
         runs-on: ubuntu-latest
+        timeout-minutes: 10
         steps:
+            # The long numbers below are exact versions. A tag like v7 can be moved to new code. These cannot.
+
             # Step 1: Checkout the code
             - name: Checkout code
-              uses: actions/checkout@v3
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
 
             # Step 2: Setup Node.js
             - name: Setup Node.js
-              uses: actions/setup-node@v3
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
-                  node-version: "20.x"
+                  node-version: "24"
 
             # Step 3: Install ESLint for development
             - name: Install ESLint for development
-              run: npm install --save-dev eslint @eslint/js @types/eslint__js typescript typescript-eslint
+              run: npm install --save-dev --ignore-scripts eslint@10 @eslint/js@10 typescript@5 typescript-eslint@8
 
             # Step 4: Run ESLint with Reviewdog
             - name: Run ESLint with Reviewdog
-              uses: reviewdog/action-eslint@v1
+              uses: reviewdog/action-eslint@6dad10dc50476699ad1ddbbb19bf55d36f311a39 # v1.37.0
               with:
                   reporter: github-pr-review
-                  eslint_flags: "-c eslint.config.mjs **/*.{ts,tsx}"
+                  # Keep the inner quotes. Without them the shell changes the pattern and the check fails.
+                  eslint_flags: '-c eslint.config.mjs "**/*.ts"'
                   level: error
-              env:
-                  REVIEWDOG_GITHUB_API_TOKEN: ${{ secrets.GITHUB_TOKEN }}
